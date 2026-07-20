@@ -1,0 +1,85 @@
+name: GHCR custom build
+
+# Builds a multi-arch image from this branch (v1.0.0-beta5 + Claude Code
+# fingerprint refresh) and pushes it to ghcr.io/ioucode/axonhub so the
+# cluster can pull it. Uses the built-in GITHUB_TOKEN (no Docker Hub needed).
+
+on:
+  push:
+    branches:
+      - custom/fp-2.1.215
+  workflow_dispatch:
+
+env:
+  IMAGE: ghcr.io/ioucode/axonhub
+  TAG: fp2.1.215
+
+jobs:
+  build_single_arch:
+    name: Build & push (${{ matrix.arch }}) [native]
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            platform: linux/amd64
+            runner: ubuntu-latest
+          - arch: arm64
+            platform: linux/arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    permissions:
+      packages: write
+      contents: read
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Write VERSION
+        run: echo "v1.0.0-beta5-${{ env.TAG }}" > internal/build/VERSION
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build & push single-arch
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: ${{ matrix.platform }}
+          push: true
+          tags: |
+            ${{ env.IMAGE }}:${{ env.TAG }}-${{ matrix.arch }}
+          cache-from: type=gha,scope=${{ matrix.arch }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.arch }}
+          provenance: false
+          sbom: false
+
+  create_manifest:
+    name: Create multi-arch manifest
+    needs: [build_single_arch]
+    runs-on: ubuntu-latest
+    permissions:
+      packages: write
+    steps:
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Create & push manifest
+        run: |
+          docker buildx imagetools create -t ${{ env.IMAGE }}:${{ env.TAG }} \
+            ${{ env.IMAGE }}:${{ env.TAG }}-amd64 \
+            ${{ env.IMAGE }}:${{ env.TAG }}-arm64
+          docker buildx imagetools inspect ${{ env.IMAGE }}:${{ env.TAG }}
