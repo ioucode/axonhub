@@ -25,7 +25,7 @@ const (
 	UserAgent = "claude-cli/2.1.215 (external, cli)"
 
 	// ClaudeCodeBetaHeader contains the beta feature identifiers for Claude Code API.
-	ClaudeCodeBetaHeader = "claude-code-20250219,context-1m-2025-08-07,interleaved-thinking-2025-05-14,thinking-token-count-2026-05-13,redact-thinking-2026-02-12,context-management-2025-06-27,prompt-caching-scope-2026-01-05,mid-conversation-system-2026-04-07,effort-2025-11-24"
+	ClaudeCodeBetaHeader = "claude-code-20250219,oauth-2025-04-20,context-1m-2025-08-07,interleaved-thinking-2025-05-14,thinking-token-count-2026-05-13,redact-thinking-2026-02-12,context-management-2025-06-27,prompt-caching-scope-2026-01-05,extended-cache-ttl-2025-04-11,mid-conversation-system-2026-04-07,effort-2025-11-24"
 
 	// ClaudeCodeVersionHeader specifies the API version for Claude Code.
 	ClaudeCodeVersionHeader = "2023-06-01"
@@ -35,5 +35,5 @@ const (
 	ClaudeCodeAppHeader = "cli"
 	// ClaudeCodeQuotaCheckModel is the model used for quota checking requests.
 	ClaudeCodeQuotaCheckModel  = "claude-haiku-4-5"
-	ClaudeCodeQuotaCheckHeader = "claude-code-20250219,interleaved-thinking-2025-05-14,thinking-token-count-2026-05-13,redact-thinking-2026-02-12,context-management-2025-06-27,prompt-caching-scope-2026-01-05,mid-conversation-system-2026-04-07,effort-2025-11-24"
+	ClaudeCodeQuotaCheckHeader = "claude-code-20250219,oauth-2025-04-20,interleaved-thinking-2025-05-14,thinking-token-count-2026-05-13,redact-thinking-2026-02-12,context-management-2025-06-27,prompt-caching-scope-2026-01-05,extended-cache-ttl-2025-04-11,mid-conversation-system-2026-04-07,effort-2025-11-24"
 )

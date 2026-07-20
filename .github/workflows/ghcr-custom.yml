@@ -12,7 +12,7 @@ on:
 
 env:
   IMAGE: ghcr.io/ioucode/axonhub
-  TAG: fp2.1.215
+  TAG: fp2.1.215b
 
 jobs:
   build_single_arch:
